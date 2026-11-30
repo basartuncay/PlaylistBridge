@@ -1,5 +1,3 @@
-> **Showcase.** The source code of this project is private. Contact me for access or a demo: https://github.com/basartuncay
-
 # PlaylistBridge
 
 [![CI](https://github.com/basartuncay/PlaylistBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/basartuncay/PlaylistBridge/actions/workflows/ci.yml)
@@ -11,7 +9,7 @@ added later without touching the core matching or checkpointing logic.
 
 ## Architecture
 
-The domain model is deliberately kept platform-agnostic (`src/models.py`):
+The domain model is deliberately kept platform-agnostic (`playlist_bridge/models.py`):
 `SourceTrack`, `SearchCandidate`, `MatchResult`, and `MigrationSummary` don't
 know anything about YouTube Music or Spotify specifically. Every other module
 only talks to these shared types, not to each other's internals.
@@ -94,6 +92,10 @@ pipx install playlist-bridge        # or: pip install playlist-bridge
 ```
 
 From source (for development): `pip install -e ".[dev]"`.
+
+Reads YouTube Music through the unofficial ytmusicapi library, which may break without notice. Not affiliated with Google or Spotify.
+
+The Spotify token is cached in `.spotify_token_cache` in the folder you run the command from; run it from a private folder and never commit that file.
 
 ### Configure Spotify credentials
 

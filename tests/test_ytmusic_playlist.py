@@ -9,7 +9,7 @@ from playlist_bridge.parser.ytmusic_playlist import (
     tracks_from_playlist,
 )
 
-PID = "PLvdemdkxPPQD2DtcqeXMjBfw-WHAnPV0U"
+PID = "PL" + "x" * 32
 
 
 @pytest.mark.parametrize(

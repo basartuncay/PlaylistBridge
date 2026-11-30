@@ -1,3 +1,4 @@
+import os
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -13,6 +14,26 @@ def _make_client() -> SpotifyClient:
     client = SpotifyClient.__new__(SpotifyClient)
     client.sp = MagicMock()
     return client
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
+def test_call_with_backoff_restricts_token_cache_to_owner(tmp_path):
+    cache = tmp_path / ".spotify_token_cache"
+    cache.write_text("{}")
+    cache.chmod(0o644)
+    client = _make_client()
+    client._cache_path = cache
+
+    assert client.call_with_backoff(lambda: "ok") == "ok"
+
+    assert cache.stat().st_mode & 0o777 == 0o600
+
+
+def test_call_with_backoff_ignores_missing_token_cache(tmp_path):
+    client = _make_client()
+    client._cache_path = tmp_path / "missing"
+
+    assert client.call_with_backoff(lambda: "ok") == "ok"
 
 
 def test_call_with_backoff_retries_after_429_using_retry_after_header():

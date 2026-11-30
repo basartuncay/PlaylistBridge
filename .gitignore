@@ -12,6 +12,8 @@ dist/
 
 # Spotify OAuth token cache
 .spotify_token_cache
+.cache
+/CLAUDE.md
 
 # Runtime data (user-specific playlist input/state, regenerated per run)
 ytmusic_paste.txt

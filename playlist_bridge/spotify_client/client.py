@@ -26,6 +26,8 @@ _REQUIRED_ENV_VARS = ("SPOTIPY_CLIENT_ID", "SPOTIPY_CLIENT_SECRET", "SPOTIPY_RED
 class SpotifyClient:
     """Authenticated Spotify client with built-in rate-limit backoff."""
 
+    _cache_path: Path = Path(DEFAULT_TOKEN_CACHE_PATH)
+
     def __init__(
         self,
         client_id: str,
@@ -46,6 +48,7 @@ class SpotifyClient:
             open_browser=True,
         )
         self.sp = spotipy.Spotify(auth_manager=auth_manager)
+        self._cache_path = Path(cache_path)
 
     @classmethod
     def from_env(cls) -> SpotifyClient:
@@ -66,13 +69,22 @@ class SpotifyClient:
         client_id, client_secret, redirect_uri = (str(values[n]) for n in _REQUIRED_ENV_VARS)
         return cls(client_id=client_id, client_secret=client_secret, redirect_uri=redirect_uri)
 
+    def _restrict_token_cache(self) -> None:
+        """Make the OAuth token cache readable by its owner only, once spotipy has written it."""
+        try:
+            os.chmod(self._cache_path, 0o600)
+        except OSError:  # file not written yet, or the platform has no chmod
+            pass
+
     def call_with_backoff(self, fn: Callable[..., T], *args: Any, **kwargs: Any) -> T:
         """Call a spotipy function, automatically sleeping and retrying if it raises an
         HTTP 429 rate-limit error, so the caller never has to handle that case itself.
         """
         while True:
             try:
-                return fn(*args, **kwargs)
+                result = fn(*args, **kwargs)
+                self._restrict_token_cache()
+                return result
             except SpotifyException as e:
                 if e.http_status != 429:
                     raise
